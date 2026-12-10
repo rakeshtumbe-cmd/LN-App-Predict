@@ -1,36 +1,33 @@
-import streamlit as st
 import pandas as pd
 import joblib
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
 
-# Load the trained Random Forest model
-model = joblib.load('loan_approval_model.pkl')
+# 1. Load the dataset using Pandas
+df = pd.read_csv("loan_approval.csv")
 
-# Page title and description
-st.set_page_config(page_title="Loan Approval Predictor",)
-st.title("Bank Loan Approval Prediction System")
-st.write("Enter the applicant's financial and employment details below to check loan eligibility.")
+# 2. Separate input features and target variable
+X = df[["Applicant_Income", "Credit_Score", "Loan_Amount", "Employment_Years"]]
+y = df["Loan_Status"]
 
-# Input fields for applicant details
-income = st.number_input("Applicant Income (₹ '000 / month)", min_value=1, max_value=1000, value=50)
-credit_score = st.number_input("Credit Score (300 - 900)", min_value=300, max_value=900, value=720)
-loan_amount = st.number_input("Loan Amount Requested (₹ '000)", min_value=10, max_value=5000, value=250)
-employment_years = st.number_input("Employment Experience (Years)", min_value=0, max_value=50, value=5)
+# 3. Split the dataset into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
 
-# Prediction button
-if st.button("Predict Loan Status"):
-    # Create a DataFrame matching the training feature names
-    input_data = pd.DataFrame({
-        'Applicant_Income': [income],
-        'Credit_Score': [credit_score],
-        'Loan_Amount': [loan_amount],
-        'Employment_Years': [employment_years]
-    })
-    
-    # Make prediction
-    prediction = model.predict(input_data)[0]
-    
-    # Display result
-    if prediction == "Approved":
-        st.success("Loan Status: APPROVED")
-    else:
-        st.error("Loan Status: REJECTED")
+# 4. Train a Random Forest Classifier
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+
+# 5. Predict loan approval for a new applicant
+new_applicant = pd.DataFrame([[52, 740, 240, 6]], columns=X.columns)
+print("New Applicant Prediction:", model.predict(new_applicant)[0])
+
+# 6. Evaluate model performance using accuracy
+y_pred = model.predict(X_test)
+print(f"Model Accuracy: {accuracy_score(y_test, y_pred) * 100:.2f}%")
+
+# 7. Save the trained model as a PKL file
+joblib.dump(model, "loan_approval_model.pkl")
+print("Saved model to loan_approval_model.pkl")
