@@ -1,33 +1,25 @@
-import pandas as pd
 import joblib
-from sklearn.model_selection import train_test_split
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score
+import pandas as pd
 
-# 1. Load the dataset using Pandas
-df = pd.read_csv("loan_approval.csv")
+# Load the pre-trained Random Forest model (no CSV required)
+model = joblib.load("loan_approval_model.pkl")
 
-# 2. Separate input features and target variable
-X = df[["Applicant_Income", "Credit_Score", "Loan_Amount", "Employment_Years"]]
-y = df["Loan_Status"]
+def predict_loan(income, credit_score, loan_amount, employment_years):
+    applicant_data = pd.DataFrame({
+        'Applicant_Income': [income],
+        'Credit_Score': [credit_score],
+        'Loan_Amount': [loan_amount],
+        'Employment_Years': [employment_years]
+    })
+    result = model.predict(applicant_data)[0]
+    return result
 
-# 3. Split the dataset into training and testing sets
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.25, random_state=42, stratify=y
-)
+if __name__ == "__main__":
+    print("--- Bank Loan Approval Prediction System ---")
+    income = float(input("Enter Applicant Income (₹'000/month): "))
+    credit_score = int(input("Enter Credit Score: "))
+    loan_amount = float(input("Enter Loan Amount (₹'000): "))
+    employment_years = int(input("Enter Employment Years: "))
 
-# 4. Train a Random Forest Classifier
-model = RandomForestClassifier(n_estimators=100, random_state=42)
-model.fit(X_train, y_train)
-
-# 5. Predict loan approval for a new applicant
-new_applicant = pd.DataFrame([[52, 740, 240, 6]], columns=X.columns)
-print("New Applicant Prediction:", model.predict(new_applicant)[0])
-
-# 6. Evaluate model performance using accuracy
-y_pred = model.predict(X_test)
-print(f"Model Accuracy: {accuracy_score(y_test, y_pred) * 100:.2f}%")
-
-# 7. Save the trained model as a PKL file
-joblib.dump(model, "loan_approval_model.pkl")
-print("Saved model to loan_approval_model.pkl")
+    status = predict_loan(income, credit_score, loan_amount, employment_years)
+    print(f"\nLoan Application Status: {status}")
