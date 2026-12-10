@@ -3,7 +3,7 @@ import pandas as pd
 import joblib
 
 # Load the trained Random Forest model
-model = joblib.load('loan_approval_rf_model.pkl')
+model = joblib.load('loan_approval_model.pkl')
 
 # Page title and description
 st.set_page_config(page_title="Loan Approval Predictor",)
