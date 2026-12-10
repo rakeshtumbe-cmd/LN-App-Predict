@@ -6,7 +6,7 @@ import joblib
 model = joblib.load('loan_approval_rf_model.pkl')
 
 # Page title and description
-st.set_page_config(page_title="Loan Approval Predictor", page_icon=)
+st.set_page_config(page_title="Loan Approval Predictor",)
 st.title("Bank Loan Approval Prediction System")
 st.write("Enter the applicant's financial and employment details below to check loan eligibility.")
 
